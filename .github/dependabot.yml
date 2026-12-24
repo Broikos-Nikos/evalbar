@@ -1,0 +1,43 @@
+# What watches the lockfile when nobody is running npm audit.
+#
+# Eight of the sixteen public repositories here had this file and eight did not,
+# which is why `tools/check-advisories.mjs` has been red. The eight without it
+# were carrying vite 8.3.0 with seven open advisories against it, one critical,
+# and nothing anywhere was going to say so: the first anyone knew was a run of
+# `npm audit` by hand on 2026-12-24.
+#
+# ## Why open-pull-requests-limit is 0
+#
+# It is not a way of turning Dependabot off. Zero suppresses version update pull
+# requests and leaves security updates alone, which is the behaviour this
+# workspace wants: every dependency here is pinned to an exact version on
+# purpose, `tools/check-pins.mjs` fails when one is not, and a daily stream of
+# "bump vite from 8.3.8 to 8.3.9" would be a stream of pull requests arguing
+# with a rule the repository holds deliberately. An advisory is different: it is
+# news rather than an opinion, and it arrives either way.
+#
+# ## github-actions
+#
+# The workflow pins every action by commit sha, which is the supply chain point
+# of pinning them and also what makes a stale one invisible: a tag moves when it
+# is fixed and a sha does not. This ecosystem is what notices.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: npm
+    directory: /page
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
