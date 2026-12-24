@@ -10,14 +10,20 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://broikos-nikos.github.io/evalbar/" />
     <meta property="og:image" content="https://broikos-nikos.github.io/evalbar/card.png" />
+    <meta property="og:image:alt" content="The first screen of the evalbar page, headed: 3 wrong answers against 0 in 2,000 requests. evalbar says this sample cannot tell, and that about 5,231 would" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://broikos-nikos.github.io/evalbar/card.png" />
     <meta name="theme-color" content="#080604" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23080604'/%3E%3Cpath d='M2 8 H14 M2 5 V11 M14 5 V11' stroke='%23ff6a00' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
   </head>
   <body>
     <header class="masthead">
       <p class="mono kicker">evalbar</p>
-      <h1 id="headline"></h1>
+      <!-- The sentence ships in the markup, not only from the script. check:page reads
+           the DOM after main.ts has written it, so an empty h1 passed every gate while a
+           reader with no javascript, a crawler and a link preview all got the kicker and
+           nothing else. Held to `headline(m)` below as well as in the browser. -->
+      <h1 id="headline">3 wrong answers against 0 in 2,000 requests. evalbar says this sample cannot tell, and that about 5,231 would.</h1>
       <p class="lead">A command line evaluation for LLM systems. Point it at your own cases and it says pass, fail, or that the sample cannot tell, with the interval and the cost of a passed case. Everything on this page runs evalbar's own code in your browser.</p>
       <p class="mono prompt" id="hero-cmd"></p>
       <pre class="term" id="hero-out"></pre>
