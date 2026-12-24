@@ -39,6 +39,28 @@ else if (shipped !== want) {
   fails.push(`the h1 in index.html says\n      "${shipped}"\n      and the measurements say\n      "${want}"`)
 }
 
+/*
+ * The description and og:description, by the figures they state rather than by
+ * a set of numbers the measurements happen to contain somewhere. R-H2, the
+ * auditor on 2026-12-24: check:page holds these in a browser and check:markup
+ * held only og:image:alt, so a figure changed in either passed this gate.
+ */
+{
+  const c = measured().semantic.comparisons.find((x) => x.stream === 'test')!
+  const int = (n: number) => n.toLocaleString('en-US')
+  const says = [`${int(c.lost)} wrong answers against ${int(c.won)} in ${int(c.n)} requests`, `about ${int(c.casesNeeded!)} would`]
+  for (const key of ['name="description"', 'property="og:description"']) {
+    const tag = new RegExp(`<meta[^>]+${key}[^>]+content="([^"]*)"`).exec(html)
+    if (tag === null) {
+      fails.push(`index.html has no ${key.split('"')[1]}`)
+      continue
+    }
+    for (const phrase of says) {
+      if (!tag[1].includes(phrase)) fails.push(`${key.split('"')[1]} does not say "${phrase}"`)
+    }
+  }
+}
+
 const desc = /<meta[^>]+name="description"[^>]+content="([^"]*)"/.exec(html)
 if (desc === null) fails.push('index.html has no meta description')
 

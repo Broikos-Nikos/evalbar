@@ -78,6 +78,32 @@ try {
 
     // the claims, as the shared functions write them from the files
     const head = await text(page, '#headline')
+    /*
+     * And it is a headline somebody can see. `textContent` includes text nobody
+     * gets: the auditor passed `hidden`, an inline `display: none`,
+     * `opacity: 0`, an off-screen position and a stylesheet rule hiding the
+     * element through every check on 2026-12-24, the stylesheet rule through a
+     * full browser run too, because the sentence was in the DOM and the gates
+     * compared the sentence.
+     */
+    const seenHeadline = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('#headline')
+      if (el === null) return { there: false, why: 'there is no #headline' }
+      const s = getComputedStyle(el)
+      const r = el.getBoundingClientRect()
+      if (s.display === 'none') return { there: false, why: 'display is none' }
+      if (s.visibility !== 'visible') return { there: false, why: `visibility is ${s.visibility}` }
+      if (Number(s.opacity) < 0.1) return { there: false, why: `opacity is ${s.opacity}` }
+      if (r.width < 1 || r.height < 1) return { there: false, why: `its box is ${Math.round(r.width)} by ${Math.round(r.height)}` }
+      if (r.right < 0 || r.left > document.documentElement.clientWidth) return { there: false, why: 'it is outside the page' }
+      if ((el.textContent ?? '').trim() !== (el.innerText ?? '').trim()) {
+        return { there: false, why: 'its text is in the DOM and not in what a reader gets' }
+      }
+      return { there: true, why: '' }
+    })
+    if (!seenHeadline.there) {
+      expect(false, `${at}: the headline is in the markup and not on the screen: ${seenHeadline.why}`)
+    }
     same(`${at}, the headline`, head, headline(m))
     fromFiles(`${at}, the headline`, head)
     const first = m.semantic.comparisons.find((c) => c.stream === 'test')!
